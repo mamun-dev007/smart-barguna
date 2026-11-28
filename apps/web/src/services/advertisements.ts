@@ -1,72 +1,85 @@
+import type { Advertisement, AdvertisementInput } from "@smart-barguna/shared";
+
+export type { Advertisement, AdvertisementInput } from "@smart-barguna/shared";
+
 export const AUTO_PLAY_INTERVAL_MS = 5000;
 export const MAX_IMAGE_BYTES = 1_500_000;
 
-const STORAGE_KEY = "smart-barguna:advertisements:v1";
-const CHANGE_EVENT = "smart-barguna:advertisements:change";
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
+const ADMIN_TOKEN = process.env.NEXT_PUBLIC_ADMIN_TOKEN ?? "";
 const EMPTY: Advertisement[] = [];
 
-export type Advertisement = {
-  id: string;
-  title: string;
-  description: string;
-  imageUrl: string;
-  destinationUrl: string;
-  active: boolean;
-  startDate: string;
-  expiryDate: string;
-  displayOrder: number;
-  logoUrl: string;
-  promoText: string;
-  createdAt: string;
-  updatedAt: string;
-};
+let items: Advertisement[] = EMPTY;
+let adminItems: Advertisement[] = EMPTY;
+const listeners = new Set<() => void>();
+const adminListeners = new Set<() => void>();
 
-export type AdvertisementInput = Omit<
-  Advertisement,
-  "id" | "createdAt" | "updatedAt"
->;
-
-let cache: Advertisement[] | null = null;
-
-function read(): Advertisement[] {
-  if (cache) return cache;
-  if (typeof window === "undefined") return EMPTY;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    cache = raw ? (JSON.parse(raw) as Advertisement[]) : [];
-  } catch {
-    cache = [];
-  }
-  return cache;
+function emit(listenersSet: Set<() => void>) {
+  for (const listener of listenersSet) listener();
 }
 
-function commit(items: Advertisement[]) {
-  cache = items;
-  if (typeof window !== "undefined") {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    window.dispatchEvent(new Event(CHANGE_EVENT));
+function errorMessage(payload: unknown, fallback: string): string {
+  if (payload && typeof payload === "object") {
+    const error = (payload as { error?: { message?: string } }).error;
+    if (error?.message) return error.message;
   }
+  return fallback;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, init);
+  const payload = (await response.json().catch(() => null)) as
+    | { data?: T; error?: { message?: string } }
+    | null;
+  if (!response.ok || !payload) {
+    throw new Error(errorMessage(payload, `Request failed (${response.status})`));
+  }
+  return payload.data as T;
+}
+
+async function refreshAdvertisements(): Promise<void> {
+  try {
+    items = await request<Advertisement[]>("/api/advertisements/active");
+  } catch {
+    items = EMPTY;
+  }
+  emit(listeners);
+}
+
+async function refreshAdminAdvertisements(): Promise<void> {
+  try {
+    adminItems = await request<Advertisement[]>("/api/advertisements/admin", {
+      headers: { "x-admin-token": ADMIN_TOKEN },
+      cache: "no-store",
+    });
+  } catch {
+    adminItems = EMPTY;
+  }
+  emit(adminListeners);
 }
 
 export function subscribeAdvertisements(onChange: () => void): () => void {
-  if (typeof window === "undefined") return () => undefined;
-  const onLocalChange = () => {
-    cache = null;
-    onChange();
-  };
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) onLocalChange();
-  };
-  window.addEventListener(CHANGE_EVENT, onLocalChange);
-  window.addEventListener("storage", onStorage);
+  listeners.add(onChange);
+  if (listeners.size === 1) void refreshAdvertisements();
   return () => {
-    window.removeEventListener(CHANGE_EVENT, onLocalChange);
-    window.removeEventListener("storage", onStorage);
+    listeners.delete(onChange);
+  };
+}
+
+export function subscribeAdminAdvertisements(onChange: () => void): () => void {
+  adminListeners.add(onChange);
+  if (adminListeners.size === 1) void refreshAdminAdvertisements();
+  return () => {
+    adminListeners.delete(onChange);
   };
 }
 
 export function getAdvertisementsSnapshot(): Advertisement[] {
-  return read();
+  return items;
+}
+
+export function getAdminAdvertisementsSnapshot(): Advertisement[] {
+  return adminItems;
 }
 
 export function getAdvertisementsServerSnapshot(): Advertisement[] {
@@ -91,10 +104,10 @@ export function isVisible(ad: Advertisement, now = new Date()): boolean {
 }
 
 export function filterVisibleAdvertisements(
-  items: Advertisement[],
+  itemsToFilter: Advertisement[],
   now = new Date(),
 ): Advertisement[] {
-  return items
+  return itemsToFilter
     .filter((ad) => isVisible(ad, now))
     .sort(
       (left, right) =>
@@ -105,41 +118,40 @@ export function filterVisibleAdvertisements(
 }
 
 export function getVisibleAdvertisements(now = new Date()): Advertisement[] {
-  return filterVisibleAdvertisements(read(), now);
+  return filterVisibleAdvertisements(items, now);
 }
 
 export function getAdvertisementById(id: string): Advertisement | null {
-  return read().find((ad) => ad.id === id) ?? null;
+  return items.find((ad) => ad.id === id) ?? null;
 }
 
-export function saveAdvertisement(
+export async function saveAdvertisement(
   input: AdvertisementInput,
   id?: string,
-): Advertisement {
-  const now = new Date().toISOString();
-  const items = read();
-  if (id) {
-    const next = items.map((ad) =>
-      ad.id === id ? { ...ad, ...input, id, updatedAt: now } : ad,
-    );
-    commit(next);
-    return next.find((ad) => ad.id === id) as Advertisement;
-  }
-  const created: Advertisement = {
-    ...input,
-    id:
-      typeof crypto !== "undefined" && "randomUUID" in crypto
-        ? crypto.randomUUID()
-        : `ad-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    createdAt: now,
-    updatedAt: now,
-  };
-  commit([...items, created]);
+): Promise<Advertisement> {
+  const created = await request<Advertisement>(
+    id
+      ? `/api/advertisements/admin/${encodeURIComponent(id)}`
+      : "/api/advertisements/admin",
+    {
+      method: id ? "PATCH" : "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-token": ADMIN_TOKEN,
+      },
+      body: JSON.stringify(input),
+    },
+  );
+  await Promise.all([refreshAdvertisements(), refreshAdminAdvertisements()]);
   return created;
 }
 
-export function deleteAdvertisement(id: string): void {
-  commit(read().filter((ad) => ad.id !== id));
+export async function deleteAdvertisement(id: string): Promise<void> {
+  await request(`/api/advertisements/admin/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { "x-admin-token": ADMIN_TOKEN },
+  });
+  await Promise.all([refreshAdvertisements(), refreshAdminAdvertisements()]);
 }
 
 export function isValidDestination(value: string): boolean {

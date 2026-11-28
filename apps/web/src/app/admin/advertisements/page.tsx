@@ -8,13 +8,13 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  getAdminAdvertisementsSnapshot,
   getAdvertisementsServerSnapshot,
-  getAdvertisementsSnapshot,
   isValidDestination,
   readImageFile,
   saveAdvertisement,
   deleteAdvertisement,
-  subscribeAdvertisements,
+  subscribeAdminAdvertisements,
   type Advertisement,
   type AdvertisementInput,
 } from "../../../services/advertisements";
@@ -36,11 +36,11 @@ type Errors = Partial<Record<keyof AdvertisementInput | "form", string>>;
 
 export default function AdminAdvertisementsPage() {
   useSyncExternalStore(
-    subscribeAdvertisements,
-    getAdvertisementsSnapshot,
+    subscribeAdminAdvertisements,
+    getAdminAdvertisementsSnapshot,
     getAdvertisementsServerSnapshot,
   );
-  const ads = getAdvertisementsSnapshot();
+  const ads = getAdminAdvertisementsSnapshot();
   const [form, setForm] = useState<AdvertisementInput>(EMPTY_FORM);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -87,25 +87,31 @@ export default function AdminAdvertisementsPage() {
     return next;
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors = validate();
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    saveAdvertisement(
-      {
-        ...form,
-        title: form.title.trim(),
-        description: form.description.trim(),
-        destinationUrl: form.destinationUrl.trim(),
-        promoText: form.promoText.trim(),
-      },
-      editingId ?? undefined,
-    );
-    setMessage(editingId ? "Advertisement updated." : "Advertisement added.");
-    setForm(EMPTY_FORM);
-    setEditingId(null);
+    try {
+      await saveAdvertisement(
+        {
+          ...form,
+          title: form.title.trim(),
+          description: form.description.trim(),
+          destinationUrl: form.destinationUrl.trim(),
+          promoText: form.promoText.trim(),
+        },
+        editingId ?? undefined,
+      );
+      setMessage(editingId ? "Advertisement updated." : "Advertisement added.");
+      setForm(EMPTY_FORM);
+      setEditingId(null);
+    } catch (error) {
+      setErrors({
+        form: error instanceof Error ? error.message : "Could not save advertisement.",
+      });
+    }
   }
 
   function startEdit(ad: Advertisement) {
@@ -149,8 +155,8 @@ export default function AdminAdvertisementsPage() {
       </div>
 
       <p className="mt-4 rounded-input bg-card p-3 text-xs text-muted">
-        Ads are stored in this browser until an advertisement API is connected.
-        No sample advertisements are included.
+        Ads are saved through the API and shared with the website and mobile
+        app. No sample advertisements are included.
       </p>
 
       <section className="sb-card mt-6">
@@ -325,10 +331,19 @@ export default function AdminAdvertisementsPage() {
                     <button
                       type="button"
                       className="sb-button"
-                      onClick={() => {
-                        deleteAdvertisement(ad.id);
-                        if (editingId === ad.id) cancelEdit();
-                        setMessage("Advertisement deleted.");
+                      onClick={async () => {
+                        try {
+                          await deleteAdvertisement(ad.id);
+                          if (editingId === ad.id) cancelEdit();
+                          setMessage("Advertisement deleted.");
+                        } catch (error) {
+                          setErrors({
+                            form:
+                              error instanceof Error
+                                ? error.message
+                                : "Could not delete advertisement.",
+                          });
+                        }
                       }}
                       aria-label={`Delete ${ad.title}`}
                     >

@@ -10,7 +10,8 @@ export type {
   NewsItem,
 } from "./types/news.types";
 export type { ServiceCategory, ServiceItem } from "./types/service.types";
-export type { NoticeType, NoticeItem } from "./types/notice.types";
+export type { NoticePriority, Notice } from "./types/notice";
+export type { Advertisement, AdvertisementInput } from "./types/advertisement";
 
 export {
   APP_NAME,
