@@ -1141,12 +1141,9 @@
 
   .sb-notice-item {
     display: block;
-    max-width: min(26rem, 72vw);
-    overflow: hidden;
     color: var(--sb-color-secondary);
     font-size: var(--sb-text-xs);
     line-height: 1.5;
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

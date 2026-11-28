@@ -12,7 +12,9 @@ export default function NoticeBar() {
         <div className="sb-notice-badge">
           <Megaphone className="sb-nav-icon" aria-hidden="true" />
           <span className="sb-notice-label">NOTICE</span>
-          <span className="sb-notice-sample">Sample</span>
+          {notices.some((notice) => notice.isSampleData) ? (
+            <span className="sb-notice-sample">Sample</span>
+          ) : null}
         </div>
         <AutoScroll label="Latest notices">
           <ul className="sb-notice-list">
@@ -22,8 +24,15 @@ export default function NoticeBar() {
                 className="sb-notice-item"
                 title={notice.isSampleData ? "Sample notice data" : undefined}
               >
-                <span className="sb-notice-title">{notice.title}</span>
-                <span className="sb-notice-detail"> — {notice.detail}</span>
+                <span className="sb-notice-title" lang="bn">
+                  {notice.title}
+                </span>
+                {notice.detail ? (
+                  <span className="sb-notice-detail" lang="bn">
+                    {" — "}
+                    {notice.detail}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
