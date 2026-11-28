@@ -6,6 +6,9 @@ import {
   filterVisibleAdvertisements,
   getAdvertisementsServerSnapshot,
   getAdvertisementsSnapshot,
+  getAdsStatusSnapshot,
+  getServerAdsStatusSnapshot,
+  subscribeAdsStatus,
   subscribeAdvertisements,
 } from "../../services/advertisements";
 
@@ -15,6 +18,12 @@ export default function AdvertisementPage() {
     getAdvertisementsSnapshot,
     getAdvertisementsServerSnapshot,
   );
+  const loading =
+    useSyncExternalStore(
+      subscribeAdsStatus,
+      getAdsStatusSnapshot,
+      getServerAdsStatusSnapshot,
+    ) === "loading";
   const visible = filterVisibleAdvertisements(ads);
 
   return (
@@ -26,7 +35,11 @@ export default function AdvertisementPage() {
         Browse the advertisements currently running on Smart Barguna.
       </p>
 
-      {visible.length === 0 ? (
+      {loading ? (
+        <div className="sb-card mt-6">
+          <p className="text-sm text-muted">Loading advertisements...</p>
+        </div>
+      ) : visible.length === 0 ? (
         <div className="sb-card mt-6">
           <p className="text-sm text-muted">No advertisements at the moment.</p>
         </div>

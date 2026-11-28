@@ -7,8 +7,11 @@ import {
   getAdvertisementsServerSnapshot,
   getAdvertisementsSnapshot,
   getAdvertisementById,
+  getAdsStatusSnapshot,
+  getServerAdsStatusSnapshot,
   isExternalDestination,
   isVisible,
+  subscribeAdsStatus,
   subscribeAdvertisements,
 } from "../../../services/advertisements";
 
@@ -20,6 +23,23 @@ export default function AdvertisementDetailPage() {
     getAdvertisementsServerSnapshot,
   );
   const ad = getAdvertisementById(params.id);
+  const loading =
+    useSyncExternalStore(
+      subscribeAdsStatus,
+      getAdsStatusSnapshot,
+      getServerAdsStatusSnapshot,
+    ) === "loading";
+
+  if (loading) {
+    return (
+      <div className="sb-container w-full py-8 sm:py-12">
+        <section className="sb-card w-full max-w-3xl">
+          <h1 className="text-2xl font-bold text-brand-navy">Advertisement</h1>
+          <p className="mt-4 text-sm text-muted">Loading advertisement...</p>
+        </section>
+      </div>
+    );
+  }
 
   if (!ad || !isVisible(ad)) {
     return (

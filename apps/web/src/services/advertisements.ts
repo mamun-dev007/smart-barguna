@@ -11,8 +11,10 @@ const EMPTY: Advertisement[] = [];
 
 let items: Advertisement[] = EMPTY;
 let adminItems: Advertisement[] = EMPTY;
+let status: "loading" | "ready" | "error" = "loading";
 const listeners = new Set<() => void>();
 const adminListeners = new Set<() => void>();
+const statusListeners = new Set<() => void>();
 
 function emit(listenersSet: Set<() => void>) {
   for (const listener of listenersSet) listener();
@@ -37,11 +39,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload.data as T;
 }
 
+function setStatus(next: "loading" | "ready" | "error"): void {
+  status = next;
+  emit(statusListeners);
+}
+
 async function refreshAdvertisements(): Promise<void> {
   try {
     items = await request<Advertisement[]>("/api/advertisements/active");
+    setStatus("ready");
   } catch {
     items = EMPTY;
+    setStatus("error");
   }
   emit(listeners);
 }
@@ -84,6 +93,21 @@ export function getAdminAdvertisementsSnapshot(): Advertisement[] {
 
 export function getAdvertisementsServerSnapshot(): Advertisement[] {
   return EMPTY;
+}
+
+export function subscribeAdsStatus(onChange: () => void): () => void {
+  statusListeners.add(onChange);
+  return () => {
+    statusListeners.delete(onChange);
+  };
+}
+
+export function getAdsStatusSnapshot(): "loading" | "ready" | "error" {
+  return status;
+}
+
+export function getServerAdsStatusSnapshot(): "loading" | "ready" | "error" {
+  return "loading";
 }
 
 export function localToday(now = new Date()): string {
