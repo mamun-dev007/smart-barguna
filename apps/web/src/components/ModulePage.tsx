@@ -9,8 +9,16 @@ export function generateSectionParams(sectionHref: string) {
     .map((sub) => ({ slug: sub.href.slice(sectionHref.length + 1) }));
 }
 
+function labelFromHref(href: string): string | undefined {
+  const fromNav = getSubmenuLabel(href);
+  if (fromNav) return fromNav;
+  const segment = href.split("/").filter(Boolean).pop();
+  if (!segment) return undefined;
+  return segment.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
+}
+
 export default function ModulePage({ href }: { href: string }) {
-  const label = getSubmenuLabel(href);
+  const label = labelFromHref(href);
   if (!label) notFound();
 
   return (

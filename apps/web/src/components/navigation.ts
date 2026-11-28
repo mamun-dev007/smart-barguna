@@ -26,33 +26,8 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: NavItem[] = [
-  {
-    label: "Home",
-    href: "/",
-    icon: House,
-    submenu: [
-      { label: "Home Dashboard", href: "/" },
-      { label: "Important Updates", href: "/important-updates" },
-      { label: "Quick Access", href: "/quick-access" },
-    ],
-  },
-  {
-    label: "News",
-    href: "/news",
-    icon: Newspaper,
-    submenu: [
-      { label: "Latest News", href: "/news/latest" },
-      { label: "Barguna News", href: "/news/barguna" },
-      { label: "National News", href: "/news/national" },
-      { label: "International News", href: "/news/international" },
-      { label: "Politics", href: "/news/politics" },
-      { label: "Education", href: "/news/education" },
-      { label: "Sports", href: "/news/sports" },
-      { label: "Health", href: "/news/health" },
-      { label: "Business", href: "/news/business" },
-      { label: "Popular News", href: "/news/popular" },
-    ],
-  },
+  { label: "Home", href: "/", icon: House },
+  { label: "News", href: "/news", icon: Newspaper },
   {
     label: "Services",
     href: "/services",
@@ -81,49 +56,13 @@ export const NAV_ITEMS: NavItem[] = [
       { label: "Local Discovery", href: "/explore/local-discovery" },
     ],
   },
-  {
-    label: "Emergency & Safety",
-    href: "/emergency",
-    icon: Siren,
-    submenu: [
-      { label: "Emergency Numbers", href: "/emergency/numbers" },
-      { label: "Police Station", href: "/emergency/police-station" },
-      { label: "Fire Service", href: "/emergency/fire-service" },
-      { label: "Ambulance", href: "/emergency/ambulance" },
-      { label: "Hospital Emergency", href: "/emergency/hospital-emergency" },
-      { label: "Cyclone Alerts", href: "/emergency/cyclone-alerts" },
-      { label: "Disaster Information", href: "/emergency/disaster-information" },
-      { label: "Safety Guidelines", href: "/emergency/safety-guidelines" },
-    ],
-  },
+  { label: "Emergency & Safety", href: "/emergency", icon: Siren },
   { label: "Weather", href: "/weather", icon: CloudSun },
   { label: "District Information", href: "/district", icon: Landmark },
   { label: "App Rating", href: "/app-rating", icon: Star },
   { label: "Advertisement", href: "/advertisement", icon: Megaphone },
-  {
-    label: "Settings",
-    href: "/settings",
-    icon: Settings,
-    submenu: [
-      { label: "Language", href: "/settings/language" },
-      { label: "Dark Mode", href: "/settings/dark-mode" },
-      { label: "Notifications", href: "/settings/notifications" },
-      { label: "Saved Items", href: "/library" },
-      { label: "Offline Content", href: "/settings/offline-content" },
-    ],
-  },
-  {
-    label: "About Smart Barguna",
-    href: "/about",
-    icon: Info,
-    submenu: [
-      { label: "About Us", href: "/about" },
-      { label: "Contact", href: "/about/contact" },
-      { label: "Privacy Policy", href: "/about/privacy-policy" },
-      { label: "Terms & Conditions", href: "/about/terms-conditions" },
-      { label: "Share Smart Barguna", href: "/about/share" },
-    ],
-  },
+  { label: "Settings", href: "/settings", icon: Settings },
+  { label: "About Smart Barguna", href: "/about", icon: Info },
 ];
 
 export function isNavItemActive(item: NavItem, pathname: string): boolean {
