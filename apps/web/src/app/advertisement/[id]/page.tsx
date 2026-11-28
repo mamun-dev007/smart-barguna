@@ -7,6 +7,7 @@ import {
   getAdvertisementsServerSnapshot,
   getAdvertisementsSnapshot,
   getAdvertisementById,
+  isExternalDestination,
   isVisible,
   subscribeAdvertisements,
 } from "../../../services/advertisements";
@@ -66,9 +67,25 @@ export default function AdvertisementDetailPage() {
         <p className="mt-6 text-xs text-muted">
           {ad.startDate} – {ad.expiryDate}
         </p>
-        <Link href="/" className="sb-button sb-button-primary mt-6">
-          Back to home
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {isExternalDestination(ad.destinationUrl) ? (
+            <a
+              className="sb-button sb-button-primary"
+              href={ad.destinationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Visit sponsor
+            </a>
+          ) : (
+            <Link className="sb-button sb-button-primary" href={ad.destinationUrl}>
+              Visit sponsor
+            </Link>
+          )}
+          <Link href="/" className="sb-button">
+            Back to home
+          </Link>
+        </div>
       </article>
     </div>
   );

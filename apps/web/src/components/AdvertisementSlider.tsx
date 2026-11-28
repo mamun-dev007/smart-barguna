@@ -17,7 +17,6 @@ import {
   filterVisibleAdvertisements,
   getAdvertisementsServerSnapshot,
   getAdvertisementsSnapshot,
-  isExternalDestination,
   subscribeAdvertisements,
   type Advertisement,
 } from "../services/advertisements";
@@ -116,7 +115,13 @@ export default function AdvertisementSlider() {
   if (count === 0) return null;
 
   return (
-    <section className="sb-ad-section" aria-label="Advertisements">
+    <section className="sb-ad-section" aria-labelledby="sb-ad-heading">
+      <h2
+        id="sb-ad-heading"
+        className="mb-3 text-lg font-bold text-brand-navy sm:text-xl"
+      >
+        Advertisement
+      </h2>
       <div
         className="sb-ad-slider"
         role="group"
@@ -238,22 +243,12 @@ function renderAd(
     </>
   );
 
-  if (isExternalDestination(ad.destinationUrl)) {
-    return (
-      <a
-        className="sb-ad-link"
-        href={ad.destinationUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={onClick}
-      >
-        {content}
-      </a>
-    );
-  }
-
   return (
-    <Link className="sb-ad-link" href={ad.destinationUrl} onClick={onClick}>
+    <Link
+      className="sb-ad-link"
+      href={`/advertisement/${ad.id}`}
+      onClick={onClick}
+    >
       {content}
     </Link>
   );
