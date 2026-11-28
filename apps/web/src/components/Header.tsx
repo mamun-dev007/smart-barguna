@@ -25,6 +25,7 @@ type HeaderProps = {
   onToggleSidebar: () => void;
   drawerOpen: boolean;
   onOpenDrawer: () => void;
+  onNavigate: () => void;
 };
 
 type OpenMenu = "language" | "notifications" | null;
@@ -34,6 +35,7 @@ export default function Header({
   onToggleSidebar,
   drawerOpen,
   onOpenDrawer,
+  onNavigate,
 }: HeaderProps) {
   const [query, setQuery] = useState("");
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
@@ -94,7 +96,12 @@ export default function Header({
           </button>
         )}
 
-        <Link href="/" className="sb-header-brand" aria-label="Smart Barguna home">
+        <Link
+          href="/"
+          className="sb-header-brand"
+          aria-label="Smart Barguna home"
+          onClick={onNavigate}
+        >
           <img src="/logo.png" alt="" className="sb-brand-logo" aria-hidden="true" />
           <span className="sb-brand-text">Smart Barguna</span>
         </Link>
@@ -122,7 +129,10 @@ export default function Header({
             <SearchSuggestions
               query={query}
               items={suggestions}
-              onSelect={() => setQuery("")}
+              onSelect={() => {
+                setQuery("");
+                onNavigate();
+              }}
             />
           </div>
         </div>

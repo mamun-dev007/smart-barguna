@@ -5,6 +5,7 @@
 
   --sb-color-navy: #142B4A;
   --sb-color-green: #176B50;
+  --sb-color-secondary: #DCE6F2;
   --sb-color-page: #F4F6F9;
   --sb-color-card: #FFFFFF;
   --sb-color-text: #1E293B;
@@ -309,8 +310,16 @@
 
   .sb-sidebar[data-collapsed="true"] .sb-brand-text,
   .sb-sidebar[data-collapsed="true"] .sb-nav-label,
-  .sb-sidebar[data-collapsed="true"] .sb-sidebar-footer span {
+  .sb-sidebar[data-collapsed="true"] .sb-sidebar-footer span,
+  .sb-sidebar[data-collapsed="true"] .sb-submenu-wrap,
+  .sb-sidebar[data-collapsed="true"] .sb-nav-toggle {
     display: none;
+  }
+
+  .sb-sidebar[data-collapsed="true"] .sb-nav-row {
+    justify-content: center;
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   .sb-brand-logo {
@@ -375,6 +384,125 @@
 
   .sb-nav-list {
     padding-block: var(--sb-space-2);
+  }
+
+  .sb-nav-item + .sb-nav-item {
+    border-top: 1px solid rgb(41 69 99 / 0.7);
+  }
+
+  .sb-nav-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sb-space-1);
+    min-height: var(--sb-touch-target);
+    margin-inline: var(--sb-space-2);
+    padding-inline: var(--sb-space-2);
+    border-radius: var(--sb-radius-md);
+    color: #ffffff;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .sb-nav-row:hover {
+    background-color: var(--sb-nav-hover);
+  }
+
+  .sb-nav-row[data-active="true"] {
+    background-color: var(--sb-color-green);
+  }
+
+  .sb-nav-row-main {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--sb-space-3);
+    min-width: 0;
+    min-height: var(--sb-touch-target);
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: inherit;
+    text-align: left;
+    font-size: var(--sb-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .sb-nav-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--sb-radius-sm);
+    background-color: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .sb-nav-toggle:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+
+  .sb-nav-chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 220ms ease;
+  }
+
+  .sb-nav-chevron[data-expanded="true"] {
+    transform: rotate(180deg);
+  }
+
+  .sb-submenu-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 240ms ease, opacity 180ms ease;
+  }
+
+  .sb-submenu-wrap[data-expanded="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .sb-submenu-inner {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .sb-submenu-list {
+    list-style: none;
+    margin: 0 var(--sb-space-6);
+    padding: var(--sb-space-1) 0 var(--sb-space-2) var(--sb-space-3);
+    border-left: 1px solid var(--sb-nav-border);
+  }
+
+  .sb-submenu-link {
+    display: flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: var(--sb-space-1) var(--sb-space-3);
+    border-radius: var(--sb-radius-sm);
+    color: var(--sb-color-secondary);
+    text-decoration: none;
+    font-size: var(--sb-text-xs);
+    line-height: var(--sb-leading-normal);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .sb-submenu-link:hover {
+    background-color: var(--sb-nav-hover);
+    color: #ffffff;
+  }
+
+  .sb-submenu-link[data-active="true"] {
+    background-color: var(--sb-color-green);
+    color: #ffffff;
+    font-weight: 600;
   }
 
   .sb-nav-link {
@@ -446,7 +574,9 @@
   }
 
   .sb-sidebar[data-collapsed="true"] .sb-nav-link:hover .sb-nav-tooltip,
-  .sb-sidebar[data-collapsed="true"] .sb-nav-link:focus-visible .sb-nav-tooltip {
+  .sb-sidebar[data-collapsed="true"] .sb-nav-link:focus-visible .sb-nav-tooltip,
+  .sb-sidebar[data-collapsed="true"] .sb-nav-row:hover .sb-nav-tooltip,
+  .sb-sidebar[data-collapsed="true"] .sb-nav-row:focus-within .sb-nav-tooltip {
     opacity: 1;
     visibility: visible;
     transform: translateY(-50%) translateX(0);

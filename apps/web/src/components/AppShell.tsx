@@ -46,6 +46,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         onToggleSidebar={() => setCollapsed((value) => !value)}
         drawerOpen={drawerOpen}
         onOpenDrawer={() => setDrawerOpen(true)}
+        onNavigate={closeDrawer}
       />
 
       <aside
@@ -53,7 +54,12 @@ export default function AppShell({ children }: { children: ReactNode }) {
         data-collapsed={collapsed ? "true" : "false"}
         aria-label="Main navigation"
       >
-        <Link href="/" className="sb-sidebar-brand" aria-label="Smart Barguna home">
+        <Link
+          href="/"
+          className="sb-sidebar-brand"
+          aria-label="Smart Barguna home"
+          onClick={closeDrawer}
+        >
           <img src="/logo.png" alt="" className="sb-brand-logo" aria-hidden="true" />
           <span className="sb-brand-text">Smart Barguna</span>
         </Link>
