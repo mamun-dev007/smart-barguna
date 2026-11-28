@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import AdvertisementSlider from "../components/AdvertisementSlider";
 
 export default function Home() {
   return (
@@ -59,6 +60,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <AdvertisementSlider />
 
       <section aria-labelledby="upcoming-title" className="mt-6 sm:mt-8">
         <div className="sb-card border-dashed">
