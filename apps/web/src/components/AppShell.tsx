@@ -5,6 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import Header from "./Header";
 import NavLinks from "./NavLinks";
+import NoticeBar from "./NoticeBar";
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
@@ -48,6 +49,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
         onOpenDrawer={() => setDrawerOpen(true)}
         onNavigate={closeDrawer}
       />
+
+      <NoticeBar />
 
       <aside
         className="sb-sidebar"
